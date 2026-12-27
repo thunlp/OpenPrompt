@@ -85,13 +85,15 @@ train_dataloader = PromptDataLoader(dataset=dataset["train"], template=mytemplat
 
 
 # Define the verbalizer
-# In classification, you need to define your verbalizer, which is a mapping from logits on the vocabulary to the final label probability. Let's have a look at the verbalizer details:
+# The verbalizer maps vocabulary logits to one score per class.
 
 from openprompt.prompts import ManualVerbalizer
 import torch
 
-# for example the verbalizer contains multiple label words in each class
+# Here each class has one label word. Keep its raw score because
+# CrossEntropyLoss applies log_softmax over the three classes.
 myverbalizer = ManualVerbalizer(tokenizer, num_classes=3,
+                        post_log_softmax=False,
                         label_words=[["yes"], ["no"], ["maybe"]])
 
 print(myverbalizer.label_words_ids)
